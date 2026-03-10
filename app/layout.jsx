@@ -6,6 +6,7 @@ import BotSimulator from "../components/BotSimulator";
 import LiveNotifications from "../components/LiveNotifications";
 import FeedbackButton from "../components/FeedbackButton";
 import VisitorTracker from "../components/VisitorTracker";
+import SupportWidget from "../components/SupportWidget";
 
 export const metadata = {
     metadataBase: new URL(SITE_URL),
@@ -101,6 +102,7 @@ export default function RootLayout({ children }) {
                         <LiveNotifications />
                         <FeedbackButton />
                         <VisitorTracker />
+                        <SupportWidget />
                         {children}
                     </ProgressBarProvider>
                 </AuthProvider>

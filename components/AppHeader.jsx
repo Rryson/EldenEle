@@ -7,21 +7,14 @@ import { useAuth } from '../lib/AuthContext';
 import { subscribeMessages } from '../lib/listingService';
 import { requestPushPermission } from '../lib/notificationService';
 import NotificationsDropdown from './NotificationsDropdown';
+import DarkModeToggle from './DarkModeToggle';
 
 export default function AppHeader({ onSearch }) {
     const router = useRouter();
     const { user } = useAuth();
     const [searchQuery, setSearchQuery] = useState('');
     const [unreadMessages, setUnreadMessages] = useState(0);
-    const [activeUsers, setActiveUsers] = useState(142);
 
-    useEffect(() => {
-        // Pseudo-random active users fluctuation
-        const interval = setInterval(() => {
-            setActiveUsers(prev => prev + Math.floor(Math.random() * 5) - 2);
-        }, 8000);
-        return () => clearInterval(interval);
-    }, []);
 
     useEffect(() => {
         if (!user) return;
@@ -59,15 +52,7 @@ export default function AppHeader({ onSearch }) {
                     </span>
                 </Link>
 
-                <div className="flex items-center gap-2 bg-emerald-500/5 border border-emerald-500/10 px-3 py-1.5 rounded-full">
-                    <div className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                    </div>
-                    <span className="text-[10px] font-black text-emerald-700 uppercase tracking-tight">
-                        {activeUsers} AKTİF
-                    </span>
-                </div>
+
             </header>
 
             {/* Desktop Top Header */}
@@ -84,13 +69,6 @@ export default function AppHeader({ onSearch }) {
                             </span>
                             <div className="flex items-center gap-2 mt-0.5">
                                 <span className="text-[9px] text-slate-400 font-black tracking-[0.2em] uppercase">Hayvan Dayanışma Ağı</span>
-                                <div className="flex items-center gap-1.5 bg-orange-50/50 border border-orange-100/50 px-2 py-0.5 rounded-full">
-                                    <div className="relative flex h-1.5 w-1.5">
-                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
-                                        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-orange-500"></span>
-                                    </div>
-                                    <span className="text-[9px] font-mono font-black text-orange-600 tracking-tight">{activeUsers} AKTİF</span>
-                                </div>
                             </div>
                         </div>
                     </Link>
@@ -143,6 +121,8 @@ export default function AppHeader({ onSearch }) {
                                 Giriş Yap
                             </Link>
                         )}
+
+                        <DarkModeToggle />
 
                         <button
                             onClick={goCreate}

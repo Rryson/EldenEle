@@ -6,7 +6,7 @@ export default function ChatModal({ isOpen, onClose, conversation, currentUser, 
     const [text, setText] = useState('');
     const messagesEndRef = useRef(null);
 
-    // Scroll to bottom whenever messages change
+    // Scroll to bottom whenever messages change test yusuf 
     useEffect(() => {
         if (isOpen && messagesEndRef.current) {
             messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
