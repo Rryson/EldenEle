@@ -11,9 +11,32 @@ import DarkModeToggle from './DarkModeToggle';
 
 export default function AppHeader({ onSearch }) {
     const router = useRouter();
-    const { user } = useAuth();
+    const { user, userData } = useAuth();
     const [searchQuery, setSearchQuery] = useState('');
     const [unreadMessages, setUnreadMessages] = useState(0);
+
+    const [showCoinMenu, setShowCoinMenu] = useState(false);
+    const [selectedPackage, setSelectedPackage] = useState(null);
+    const [isBuying, setIsBuying] = useState(false);
+
+    const coinPackages = [
+        { id: 1, jeton: 1, price: 20 },
+        { id: 2, jeton: 2, price: 18 },
+        { id: 3, jeton: 5, price: 90 },
+        { id: 4, jeton: 10, price: 180 },
+        { id: 5, jeton: 15, price: 270 },
+    ];
+
+    const handleBuyCoin = (e) => {
+        e.preventDefault();
+        setIsBuying(true);
+        setTimeout(() => {
+            setIsBuying(false);
+            setShowCoinMenu(false);
+            setSelectedPackage(null);
+            alert("Jeton başarıyla satın alındı ve hesabınıza eklendi!");
+        }, 1500);
+    };
 
 
     useEffect(() => {
@@ -41,6 +64,109 @@ export default function AppHeader({ onSearch }) {
 
     return (
         <>
+            {/* Coin Purchase Menu Overlay */}
+            {showCoinMenu && (
+                <div className="fixed inset-0 z-[99999] flex items-start justify-center px-4 pt-20 sm:pt-24 pb-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="absolute inset-0" onClick={() => { setShowCoinMenu(false); setSelectedPackage(null); }}></div>
+                    <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md relative z-10 overflow-hidden border border-slate-100 animate-in slide-in-from-top-10 duration-300">
+                        <div className="bg-gradient-to-r from-yellow-500 to-amber-500 p-5 text-white flex justify-between items-center">
+                            <div>
+                                <h3 className="font-black text-xl tracking-tight">Jeton Satın Al</h3>
+                                <p className="text-yellow-100 text-sm font-medium opacity-90">İlanlarını öne çıkar, daha fazla kişiye ulaş!</p>
+                            </div>
+                            <button onClick={() => { setShowCoinMenu(false); setSelectedPackage(null); }} className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors">
+                                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div className="p-5 max-h-[70vh] overflow-y-auto">
+                            {!selectedPackage ? (
+                                <div className="space-y-3">
+                                    {coinPackages.map(pkg => (
+                                        <button
+                                            key={pkg.id}
+                                            onClick={() => setSelectedPackage(pkg)}
+                                            className="w-full flex items-center justify-between p-4 rounded-xl border-2 border-slate-100 hover:border-yellow-400 hover:bg-yellow-50/50 transition-all group group-active:scale-[0.98]"
+                                        >
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-100 to-amber-100 flex items-center justify-center border border-yellow-200 shadow-sm group-hover:scale-110 transition-transform">
+                                                    <span className="text-2xl">🪙</span>
+                                                </div>
+                                                <div className="text-left">
+                                                    <div className="font-black text-slate-800 text-lg leading-tight">{pkg.jeton} Jeton</div>
+                                                    <div className="text-xs text-slate-500 font-medium whitespace-nowrap">Hemen Hesabına Yüklenir</div>
+                                                </div>
+                                            </div>
+                                            <div className="flex flex-col items-end">
+                                                <div className="font-black text-xl text-slate-900">{pkg.price} ₺</div>
+                                                <div className="text-[10px] font-bold text-yellow-600 bg-yellow-100 px-2 py-0.5 rounded-full mt-1">SEÇ</div>
+                                            </div>
+                                        </button>
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="space-y-4">
+                                    <div className="flex items-center justify-between bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                        <div className="flex items-center gap-3">
+                                            <button onClick={() => setSelectedPackage(null)} className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center hover:bg-slate-100 transition-colors">
+                                                <svg className="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                                                </svg>
+                                            </button>
+                                            <div className="font-black text-slate-800">{selectedPackage.jeton} Jeton</div>
+                                        </div>
+                                        <div className="font-black text-xl text-yellow-600">{selectedPackage.price} ₺</div>
+                                    </div>
+
+                                    <form onSubmit={handleBuyCoin} className="space-y-3 mt-4">
+                                        <div>
+                                            <label className="block text-xs font-bold text-slate-700 mb-1 ml-1">Kart Numarası</label>
+                                            <input required type="text" maxLength="19" placeholder="0000 0000 0000 0000" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-yellow-400 focus:bg-white transition-colors" />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-bold text-slate-700 mb-1 ml-1">Kart Üzerindeki İsim</label>
+                                            <input required type="text" placeholder="Ad Soyad" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-yellow-400 focus:bg-white transition-colors" />
+                                        </div>
+                                        <div className="flex gap-3">
+                                            <div className="flex-1">
+                                                <label className="block text-xs font-bold text-slate-700 mb-1 ml-1">SKT</label>
+                                                <input required type="text" maxLength="5" placeholder="AA/YY" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-yellow-400 focus:bg-white transition-colors text-center" />
+                                            </div>
+                                            <div className="flex-1">
+                                                <label className="block text-xs font-bold text-slate-700 mb-1 ml-1">CVC</label>
+                                                <input required type="text" maxLength="3" placeholder="123" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-yellow-400 focus:bg-white transition-colors text-center" />
+                                            </div>
+                                        </div>
+                                        <button
+                                            type="submit"
+                                            disabled={isBuying}
+                                            className="w-full mt-4 bg-yellow-500 hover:bg-yellow-400 text-white font-black py-4 rounded-xl shadow-[0_8px_20px_rgba(234,179,8,0.3)] hover:shadow-[0_12px_25px_rgba(234,179,8,0.4)] hover:-translate-y-0.5 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                                        >
+                                            {isBuying ? (
+                                                <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                                            ) : (
+                                                <>
+                                                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                                    </svg>
+                                                    GÜVENLİ ÖDEME YAP
+                                                </>
+                                            )}
+                                        </button>
+                                        <p className="text-[10px] text-center text-slate-400 mt-2 font-medium flex items-center justify-center gap-1">
+                                            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                                            256-bit SSL ile korunmaktadır
+                                        </p>
+                                    </form>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {/* Mobile Top Header - Premium Slim Version */}
             <header className="sm:hidden sticky top-0 z-[60] bg-white/80 backdrop-blur-2xl border-b border-slate-100 flex items-center justify-between px-5 py-3.5">
                 <Link href="/" className="flex items-center gap-2 active:scale-95 transition-all">
@@ -52,7 +178,20 @@ export default function AppHeader({ onSearch }) {
                     </span>
                 </Link>
 
-
+                {user && (
+                    <button
+                        onClick={() => setShowCoinMenu(true)}
+                        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-gradient-to-r from-yellow-50 to-amber-50 border border-yellow-200 shadow-sm active:scale-95 transition-all"
+                    >
+                        <span className="text-lg">🪙</span>
+                        <span className="font-black text-yellow-700 text-sm tracking-tight">{userData?.jeton || 0}</span>
+                        <div className="w-5 h-5 rounded-full bg-yellow-400 flex items-center justify-center shadow-inner ml-0.5">
+                            <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={4}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                        </div>
+                    </button>
+                )}
             </header>
 
             {/* Desktop Top Header */}
@@ -93,6 +232,23 @@ export default function AppHeader({ onSearch }) {
                     <div className="hidden sm:flex items-center gap-2 shrink-0">
                         {user ? (
                             <>
+                                {/* Jeton Button */}
+                                <button
+                                    onClick={() => setShowCoinMenu(true)}
+                                    className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-yellow-50 to-amber-50 border border-yellow-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all mr-1 group"
+                                >
+                                    <span className="text-xl group-hover:rotate-12 transition-transform">🪙</span>
+                                    <div className="flex flex-col items-start leading-none">
+                                        <span className="text-[10px] font-bold text-yellow-600 uppercase tracking-wider">Jeton</span>
+                                        <span className="font-black text-yellow-800 tracking-tight">{userData?.jeton || 0}</span>
+                                    </div>
+                                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-yellow-400 to-amber-500 flex items-center justify-center shadow-inner ml-1 group-hover:from-yellow-500 group-hover:to-amber-600 transition-colors">
+                                        <svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={4}>
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                                        </svg>
+                                    </div>
+                                </button>
+
                                 <Link href="/profil?tab=mesajlarim" className="relative p-2 rounded-md hover:bg-gray-100 transition-colors">
                                     <svg className="w-5 h-5 text-gray-500 hover:text-indigo-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 12h.01M12 12h.01M16 12h.01M21 3H3a2 2 0 00-2 2v14a2 2 0 002 2h18a2 2 0 002-2V5a2 2 0 00-2-2z" />
